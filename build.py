@@ -737,8 +737,13 @@ def main():
     n = write_sitemaps(urls)
     write_robots()
     write_headers()
-    thread, key = indexnow(urls)
-    thread.join(timeout=15)
+    if os.environ.get("ENABLE_INDEXNOW") == "1":
+        thread, key = indexnow(urls)
+        thread.join(timeout=15)
+    else:
+        key = INDEXNOW_KEY
+        write(f"{DIST}/{key}.txt", key)
+        print("IndexNow notification skipped (validation mode).")
 
     print(f"Done: {len(rows)} pages, {len(by_loc)} area hubs, {len(by_pin)} pincode hubs, {n} sitemaps.")
     print(f"IndexNow key file: dist/{key}.txt")
